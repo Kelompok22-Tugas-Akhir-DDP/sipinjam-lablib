@@ -98,5 +98,7 @@ def cari_transaksi_rekursif(
 
 
 def buat_ringkasan_rekap(hasil_rekap: list[dict[str, Any]]) -> tuple[int, int, int, tuple[int, int]]:
-    """Menghitung metrik rekap dan ringkasan_filter (aktif, selesai). Penanggung jawab: Fahri Abrian Herdiansyah."""
+    """Menghitung metrik rekap dan ringkasan_filter (aktif, selesai). Penanggung jawab: Fahri Herdiansyah."""
     pass
+
+ 
