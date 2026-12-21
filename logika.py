@@ -253,11 +253,52 @@ def cari_transaksi_rekursif(
     hasil: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Mencari dan menyaring transaksi secara rekursif. Penanggung jawab: Fahri Abrian Herdiansyah."""
-    pass
+    if hasil is None:
+        hasil = []
+    if index >= len(data):
+        return hasil
+
+    row = data[index]
+    kw = (kata_kunci or "").strip().lower()
+
+    status_row = str(row.get("status", ""))
+    cocok_status = (
+        filter_status == "Semua"
+        or status_row.lower() == str(filter_status).lower()
+    )
+
+    bidang_teks = [
+        str(row.get("id_transaksi", "")),
+        str(row.get("nama_peminjam", "")),
+        str(row.get("nim", "")),
+        str(row.get("kode_item") or row.get("item_id", "")),
+        str(row.get("nama_item", "")),
+        str(row.get("kategori", "")),
+    ]
+    cocok_kw = not kw or any(kw in teks.lower() for teks in bidang_teks)
+
+    if cocok_status and cocok_kw:
+        hasil.append(row)
+
+    return cari_transaksi_rekursif(data, kata_kunci, filter_status, index + 1, hasil)
 
 
-def buat_ringkasan_rekap(hasil_rekap: list[dict[str, Any]]) -> tuple[int, int, int, tuple[int, int]]:
-    """Menghitung metrik rekap dan ringkasan_filter (aktif, selesai). Penanggung jawab: Fahri Herdiansyah."""
-    pass
+def buat_ringkasan_rekap(
+    hasil_rekap: list[dict[str, Any]],
+) -> tuple[int, int, int, tuple[int, int]]:
+    """Menghitung metrik rekap dan ringkasan_filter (dipinjam, dikembalikan). Penanggung jawab: Fahri Abrian Herdiansyah."""
+    jumlah_transaksi = len(hasil_rekap)
+    total_unit = sum(int(row.get("jumlah", 0)) for row in hasil_rekap)
+    total_denda = sum(int(row.get("denda", 0)) for row in hasil_rekap)
 
- 
+    jumlah_dipinjam = sum(
+        1 for row in hasil_rekap if str(row.get("status", "")).lower() == "dipinjam"
+    )
+    jumlah_kembali = sum(
+        1
+        for row in hasil_rekap
+        if str(row.get("status", "")).lower() in ("dikembalikan", "kembali", "selesai")
+    )
+    ringkasan_filter: tuple[int, int] = (jumlah_dipinjam, jumlah_kembali)
+
+    return jumlah_transaksi, total_unit, total_denda, ringkasan_filter
