@@ -7,7 +7,7 @@ DENDA_PER_HARI = 2000
 
 
 class ItemPinjaman:
-    """Class induk data barang (Buku / Alat Lab). Penanggung jawab: Aida Afifah."""
+    """Class induk data barang (Buku / Alat Lab). Penanggung jawab: Aida."""
 
     def __init__(self, kode: str, nama: str, stok: int) -> None:
         pass
