@@ -10,19 +10,39 @@ class ItemPinjaman:
     """Class induk data barang (Buku / Alat Lab). Penanggung jawab: Aida."""
 
     def __init__(self, kode: str, nama: str, stok: int) -> None:
-        pass
+        self.kode = kode.strip()
+        self.nama = nama.strip()
+        self.stok = int(stok)
 
     def kurangi_stok(self, jumlah: int) -> bool:
         """Mengurangi stok item jika mencukupi. Penanggung jawab: Aida Afifah."""
-        pass
+        if jumlah <= 0 or self.stok < jumlah:
+            return False
+        self.stok -= jumlah
+        return True
 
     def tambah_stok(self, jumlah: int) -> None:
         """Menambah stok item saat pengembalian. Penanggung jawab: Aida Afifah."""
-        pass
+        if jumlah > 0:
+            self.stok += jumlah
 
     def info_ringkas(self) -> str:
         """Mengembalikan ringkasan informasi item. Penanggung jawab: Aida Afifah."""
-        pass
+        return f"[{self.kode}] {self.nama} (Stok: {self.stok})"
+
+def validasi_data_item(nama: str, kategori: str, stok: int) -> tuple[bool, str]:
+    """Memvalidasi input item baru (nama, kategori, stok). Penanggung jawab: Aida Afifah."""
+    if not isinstance(nama, str) or not nama.strip():
+        return False, "Nama item tidak boleh kosong."
+    if kategori not in ("Buku", "Alat Lab"):
+        return False, "Kategori harus 'Buku' atau 'Alat Lab'."
+    try:
+        stok_int = int(stok)
+    except (TypeError, ValueError):
+        return False, "Stok awal harus berupa angka bulat."
+    if stok_int <= 0:
+        return False, "Stok awal harus lebih besar dari 0."
+    return True, "Data item valid."
 
 
 class Buku(ItemPinjaman):
