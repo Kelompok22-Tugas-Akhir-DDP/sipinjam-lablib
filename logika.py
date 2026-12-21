@@ -138,12 +138,6 @@ def proses_peminjaman(
     return True, "Peminjaman berhasil diproses.", transaksi_baru, next_trx_num + 1
 
 
-    
-        
-
-
-
-
     def info_ringkas(self) -> str:
         return (
             f"[{self.kode}] {self.nama} | Alat Lab | Seri: {self.nomor_seri} | "
@@ -167,7 +161,7 @@ def proses_peminjaman(
 )
 
 
-
+import pandas as pd
 
 
 def proses_pengembalian(
@@ -177,13 +171,79 @@ def proses_pengembalian(
     tgl_kembali: date,
 ) -> tuple[bool, str, dict[str, Any] | None]:
     """Memvalidasi transaksi, mengembalikan stok, dan menghitung denda. Penanggung jawab: Moch Fachrie."""
-    pass
+    if not isinstance(id_transaksi, str) or not id_transaksi.strip():
+        return False, "ID transaksi wajib diisi.", None
+
+    target_id = id_transaksi.strip().upper()
+    transaksi = next(
+        (t for t in daftar_transaksi if str(t.get("id_transaksi", "")).upper() == target_id),
+        None,
+    )
+    if transaksi is None:
+        return False, f"ID Transaksi '{id_transaksi}' tidak ditemukan.", None
+
+    if transaksi.get("status") == "Dikembalikan":
+        return False, f"Transaksi '{transaksi['id_transaksi']}' sudah berstatus Dikembalikan.", None
+
+    tgl_pinjam = transaksi.get("tgl_pinjam")
+    if isinstance(tgl_pinjam, date) and tgl_kembali < tgl_pinjam:
+        return False, "Tanggal kembali tidak boleh lebih awal dari tanggal pinjam.", None
+
+    lama_pinjam, denda = hitung_denda(tgl_pinjam, tgl_kembali)
+
+    kode_item = transaksi.get("kode_item") or transaksi.get("item_id")
+    item = katalog_item.get(kode_item) if kode_item else None
+    jumlah = int(transaksi.get("jumlah", 0))
+    if item is not None and jumlah > 0:
+        item.tambah_stok(jumlah)
+
+    transaksi["tgl_kembali"] = tgl_kembali
+    transaksi["lama_pinjam"] = lama_pinjam
+    transaksi["denda"] = denda
+    transaksi["status"] = "Dikembalikan"
+
+    return True, "Pengembalian berhasil diproses.", transaksi
 
 
-def siapkan_tabel_transaksi(daftar_transaksi: list[dict[str, Any]]) -> Any:
+def siapkan_tabel_transaksi(daftar_transaksi: list[dict[str, Any]]) -> pd.DataFrame:
     """Mengubah daftar transaksi menjadi tabel siap tampil di Streamlit. Penanggung jawab: Moch Fachrie."""
-    pass
+    kolom_tampil = [
+        "ID Transaksi",
+        "Nama Peminjam",
+        "NIM",
+        "Kode Item",
+        "Nama Item",
+        "Kategori",
+        "Jumlah",
+        "Tgl Pinjam",
+        "Tgl Kembali",
+        "Lama Pinjam (Hari)",
+        "Denda (Rp)",
+        "Status",
+    ]
+    if not daftar_transaksi:
+        return pd.DataFrame(columns=kolom_tampil)
 
+    baris = []
+    for t in daftar_transaksi:
+        baris.append(
+            {
+                "ID Transaksi": t.get("id_transaksi", ""),
+                "Nama Peminjam": t.get("nama_peminjam", ""),
+                "NIM": t.get("nim", ""),
+                "Kode Item": t.get("kode_item") or t.get("item_id", ""),
+                "Nama Item": t.get("nama_item", ""),
+                "Kategori": t.get("kategori", ""),
+                "Jumlah": t.get("jumlah", 0),
+                "Tgl Pinjam": t.get("tgl_pinjam"),
+                "Tgl Kembali": t.get("tgl_kembali"),
+                "Lama Pinjam (Hari)": t.get("lama_pinjam"),
+                "Denda (Rp)": t.get("denda", 0),
+                "Status": t.get("status", ""),
+            }
+        )
+
+    return pd.DataFrame(baris, columns=kolom_tampil)
 
 def cari_transaksi_rekursif(
     data: list[dict[str, Any]],
