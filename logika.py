@@ -1,6 +1,6 @@
 from datetime import date
 from typing import Any
-
+import pandas as pd
 
 BATAS_HARI_PINJAM = 3
 DENDA_PER_HARI = 2000
@@ -143,25 +143,6 @@ def proses_peminjaman(
             f"[{self.kode}] {self.nama} | Alat Lab | Seri: {self.nomor_seri} | "
             f"Kondisi: {self.kondisi} | Stok: {self.stok}"
         )
-
-    def validasi_data_item(nama: str, kategori: str, stok: int) -> tuple[bool, str]:
-    """Memvalidasi input item baru (nama, kategori, stok). Penanggung jawab: Aida Afifah."""
-    pass
-
-
-def proses_peminjaman(
-    katalog_item: dict[str, ItemPinjaman],
-    daftar_transaksi: list[dict[str, Any]],
-    nama_peminjam: str,
-    nim: str,
-    kode_item: str,
-    jumlah: int,
-    tgl_pinjam: date,
-    next_trx_num: int,
-)
-
-
-import pandas as pd
 
 
 def proses_pengembalian(
